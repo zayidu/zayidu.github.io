@@ -1640,6 +1640,121 @@ section[id] {
 .A section > h2 + .tp {
   margin-top: 40px; /* its round lights stand above the line */
 }
+/* section titles fold and unfold their section (buttons added by circuit.js) */
+.A .fold {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+/* the whole title row can be clicked, the dot included */
+.A .fold:before {
+  content: "";
+  position: absolute;
+  inset: -8px 0 -10px -70px;
+  z-index: 3;
+}
+.A .fold:after {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 14px;
+  border: solid var(--cu);
+  border-width: 0 2px 2px 0;
+  vertical-align: 5px;
+  transform: rotate(225deg) translate(-2px, -2px);
+  transition: transform 0.35s;
+}
+.A .bypass {
+  display: none;
+}
+@media (max-width: 640px) {
+  .A .fold:before {
+    left: -50px;
+  }
+}
+@media screen {
+  .A .off .fold:after {
+    transform: rotate(45deg);
+  }
+  /* folded: the light is off, the current takes its own line around the dot */
+  .A .off > h2 .fold {
+    color: var(--soft);
+  }
+  .A section.off:not(.end) > h2:after {
+    background: var(--bg);
+    border-color: var(--off);
+    box-shadow: none;
+  }
+  .A section.off:not(.end) > h2:before {
+    background: var(--off);
+    animation: none;
+  }
+  .A section.off {
+    padding-bottom: 24px;
+  }
+  .A section.off:before {
+    top: 51px;
+  }
+  .A .next-off:before {
+    bottom: 15px;
+  }
+  .A .off > .bypass {
+    display: block;
+    position: absolute;
+    left: 1.5px;
+    top: -16px;
+    width: 24px;
+    height: 68px;
+    overflow: visible;
+    fill: none;
+    stroke: var(--cu);
+    stroke-width: 3;
+    pointer-events: none;
+  }
+  .A .bypass .live {
+    stroke: #ffb347;
+    stroke-dasharray: 1;
+    filter: drop-shadow(0 0 5px #ffb347);
+  }
+  .A .bypass .live[data-dead] {
+    visibility: hidden;
+  }
+  .A .folded > :not(h2, .bypass) {
+    display: none;
+  }
+  /* while it folds or unfolds: nothing shows below the moving edge */
+  .A .folding {
+    box-sizing: border-box;
+    clip-path: inset(-20px -100vw 0);
+  }
+}
+@media screen and (max-width: 640px) {
+  .A .off > .bypass {
+    left: -10.5px;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .A .off > .bypass {
+    transform-origin: 20px 50%;
+    animation: bypass 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+}
+@keyframes bypass {
+  from {
+    opacity: 0;
+    transform: scaleX(0.1);
+  }
+}
+@media print {
+  .A .fold:after {
+    display: none;
+  }
+}
 /* links: one spark runs along the wire on hover */
 @property --spark {
   syntax: "<angle>";

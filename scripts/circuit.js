@@ -52,6 +52,9 @@
   };
 
   const goTo = (index) => {
+    // The menu always shows the section it opens
+    if (index) fold(targets[index], false, true);
+
     const top = index ? targets[index].getBoundingClientRect().top + scrollY - header.offsetHeight - 14 : 0;
 
     jumpUntil = Date.now() + 1500;
@@ -121,6 +124,114 @@
     link.href = link.getAttribute("href").split("#")[0] + (current > 0 ? links[current].hash : "");
   });
 
+  /* Titles: a click folds or unfolds the section ----------------------------- */
+  // Folded, its light is off and the current goes around the dot (see .off in circuit.css)
+  const BYPASS = { start: -16, end: 52 }; // from the section top, same numbers in circuit.css
+  const bypassPath = "M20 0C20 11 3 9 3 21V47C3 59 20 57 20 68";
+  const moving = new Map();
+
+  const fold = (section, close, instant) => {
+    const button = $(".fold", section);
+
+    if (!button || section.classList.contains("off") === close) return;
+
+    const from = section.offsetHeight;
+
+    moving.get(section)?.cancel();
+    moving.delete(section);
+    section.classList.remove("folding");
+    button.setAttribute("aria-expanded", String(!close));
+    section.classList.toggle("off", close);
+    section.classList.toggle("folded", close);
+    section.previousElementSibling.classList.toggle("next-off", close);
+    schedule();
+
+    if (instant || calm) return;
+
+    const to = section.offsetHeight;
+
+    // The content stays visible until the section is closed
+    section.classList.remove("folded");
+    section.classList.add("folding");
+    // The page must not jump to follow the sections that move below
+    root.style.overflowAnchor = "none";
+
+    const move = section.animate([{ height: `${from}px` }, { height: `${to}px` }], {
+      duration: Math.min(700, 320 + Math.abs(to - from) * 0.25),
+      easing: "cubic-bezier(.3,.7,.2,1)",
+    });
+
+    moving.set(section, move);
+    move.onfinish = () => {
+      moving.delete(section);
+      section.classList.remove("folding");
+      section.classList.toggle("folded", close);
+      if (!moving.size) root.style.overflowAnchor = "";
+      schedule();
+    };
+  };
+
+  sections.forEach((section) => {
+    const heading = $("h2", section);
+
+    if (!heading || section.classList.contains("end")) return;
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "fold";
+    button.setAttribute("aria-expanded", "true");
+    button.append(...heading.childNodes);
+    heading.append(button);
+    section.insertAdjacentHTML(
+      "beforeend",
+      `<svg class="bypass" viewBox="0 0 24 68" aria-hidden="true"><path d="${bypassPath}"/><path class="live" pathLength="1" d="${bypassPath}"/></svg>`,
+    );
+
+    button.addEventListener("click", () => {
+      const { top } = section.getBoundingClientRect();
+      const { bottom } = header.getBoundingClientRect();
+      const open = !section.classList.contains("off");
+
+      // The title is stuck above a scrolled section: first back to its top
+      if (open && top < bottom + 4) scrollTo({ top: top + scrollY - header.offsetHeight - 14, behavior });
+      else fold(section, open);
+    });
+  });
+
+  // One light per straight piece of line: a single one unless sections are folded
+  const pieces = [flow];
+
+  const drawCurrent = (top, length, reach) => {
+    const gaps = sections
+      .filter((section) => section.classList.contains("off"))
+      .map((section) => {
+        const start = section.getBoundingClientRect().top - top + BYPASS.start;
+        const live = $(".bypass .live", section);
+        const done = Math.max(0, Math.min(1, (reach - start) / (BYPASS.end - BYPASS.start)));
+
+        live.style.strokeDashoffset = 1 - done;
+        live.toggleAttribute("data-dead", done === 0);
+        return [start + 1, start + BYPASS.end - BYPASS.start - 1];
+      });
+    const bounds = [0, ...gaps.flat(), length];
+
+    while (pieces.length < gaps.length + 1) pieces.push(flow.parentNode.insertBefore(flow.cloneNode(), flow.nextSibling));
+    pieces.forEach((piece, i) => {
+      const used = i <= gaps.length;
+
+      if (i) piece.hidden = !used;
+      if (!used) return;
+
+      const start = bounds[2 * i];
+      const size = Math.max(0, bounds[2 * i + 1] - start);
+
+      if (i) piece.style.top = `${flow.offsetTop + start}px`;
+      piece.style.height = `${size}px`;
+      piece.style.transform = `scaleY(${size ? Math.max(0, Math.min(1, (reach - start) / size)) : 0})`;
+    });
+  };
+
   /* Scroll: the current follows the reader, down to the bulb ----------------- */
   const update = () => {
     const headerBottom = header.getBoundingClientRect().bottom;
@@ -133,8 +244,7 @@
     const length = bulb.getBoundingClientRect().top - top;
     const progress = calm || atEnd ? 1 : Math.max(0, Math.min(1, (innerHeight * 0.68 - top) / length));
 
-    flow.style.height = `${length}px`;
-    flow.style.transform = `scaleY(${progress})`;
+    drawCurrent(top, length, length * progress);
     bulb.classList.toggle("lit", progress > 0.99);
     sections.forEach((section) => {
       const heading = $("h2", section);

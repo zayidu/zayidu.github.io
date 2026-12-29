@@ -1,4 +1,40 @@
-// Day / dark mode. Loaded in <head> so a saved dark choice applies before first paint.
+// Language and day / dark mode: the device decides until the reader chooses with a button.
+// Loaded in <head> so both apply before first paint.
+
+// Language. Only the main address chooses: a link to /fr/ always opens in French.
+(() => {
+  const STORAGE_KEY = "portfolio-language";
+  let saved = null;
+
+  try {
+    saved = localStorage.getItem(STORAGE_KEY);
+  } catch (error) {
+    // Storage blocked: the device language is used, and the button still works (see fromFrench)
+  }
+
+  const french = new URL("fr/", location.href.split(/[?#]/)[0]).href;
+  const fromFrench = document.referrer.startsWith(french);
+  const goingBack = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
+  const wanted = saved || (/^fr\b/i.test(navigator.language) ? "fr" : "en");
+
+  if (document.documentElement.lang === "en" && wanted === "fr" && !fromFrench && !goingBack && location.protocol !== "file:") {
+    location.replace(french + location.search + location.hash);
+  }
+
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.("#lang");
+
+    if (!link) return;
+
+    try {
+      localStorage.setItem(STORAGE_KEY, link.hreflang);
+    } catch (error) {
+      // Not remembered, see above.
+    }
+  });
+})();
+
+// Day / dark mode
 (() => {
   const STORAGE_KEY = "portfolio-theme";
   const root = document.documentElement;
@@ -52,7 +88,13 @@
     }
   };
 
-  applyTheme(readTheme());
+  const device = matchMedia("(prefers-color-scheme: dark)");
+  const wantedTheme = () => readTheme() || (device.matches ? "dark" : "day");
+
+  applyTheme(wantedTheme());
+
+  // The device can switch in the evening: follow it, unless the reader has chosen
+  device.addEventListener?.("change", () => applyTheme(wantedTheme()));
 
   document.addEventListener("DOMContentLoaded", () => {
     const button = document.querySelector("[data-theme-toggle]");
@@ -96,15 +138,13 @@
   // Keep the EN and FR pages in step: other open tabs, and pages restored by Back.
   window.addEventListener("storage", (event) => {
     if (event.key === STORAGE_KEY) {
-      applyTheme(event.newValue);
+      applyTheme(wantedTheme());
     }
   });
 
   window.addEventListener("pageshow", (event) => {
-    const saved = readTheme();
-
-    if (event.persisted && saved) {
-      applyTheme(saved);
+    if (event.persisted) {
+      applyTheme(wantedTheme());
     }
   });
 })();
