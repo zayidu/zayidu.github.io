@@ -4,31 +4,72 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Page not found | Zayidu Ansari</title>
+    <meta name="theme-color" content="#000" />
+    <title>Zayidu Ansari</title>
+    <!-- GitHub shows this file for every address that does not exist: its name must stay 404.html -->
     <script>
       // Old address: /portfolio/... now lives at the root of the site
       const old = location.pathname.match(/^\/portfolio(\/.*)?$/i);
 
       if (old) location.replace((/^\/fr(\/|$)/i.test(old[1] || "") ? "/fr/" : "/") + location.search + location.hash);
     </script>
+    <noscript><meta http-equiv="refresh" content="5;url=https://zayidu.github.io/" /></noscript>
     <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
       body {
-        margin: 0;
-        min-height: 100vh;
-        display: grid;
-        place-content: center;
-        text-align: center;
-        font: 16px/1.6 Montserrat, sans-serif;
-        background: #fafaf6;
-        color: #17251e;
+        margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-content: center; justify-items: center;
+        padding: 24px; overflow: hidden; text-align: center; color: #f5f5f7; -webkit-font-smoothing: antialiased;
+        font: 400 19px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+        background: radial-gradient(ellipse 70% 55% at 50% 36%, #1d1d22, #000 75%) #000;
       }
-      a {
-        color: #a4511f;
-      }
+      body > * { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+      h1 { margin: clamp(22px, 5vh, 44px) 0 0; font-size: clamp(2.5rem, 9vw, 5rem); font-weight: 600; line-height: 1.06; letter-spacing: -0.03em; background: linear-gradient(#fff 30%, #9a9aa2); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 0.08em; animation-delay: 0.08s; }
+      p { margin: 8px 0 0; color: #98989d; animation-delay: 0.16s; }
+      a { margin-top: clamp(20px, 4.5vh, 38px); padding: 11px 24px; border-radius: 99px; background: #f5f5f7; color: #000; font-size: 17px; text-decoration: none; transition: background 0.3s; animation-delay: 0.24s; }
+      a:hover { background: #fff; }
+      @media (hover: hover) { a::after { content: "↵" / ""; margin-left: 9px; opacity: 0.38; } } /* the Enter key works too; not shown on phones */
+      a:focus-visible { outline: 3px solid #0a84ff; outline-offset: 4px; }
+      .ring { position: relative; width: 104px; height: 104px; }
+      svg { position: absolute; inset: 0; rotate: -90deg; fill: none; stroke: #2c2c2e; stroke-width: 2.5; }
+      .left { stroke: #f5f5f7; stroke-linecap: round; stroke-dasharray: 100; animation: empty 5s linear forwards; }
+      #n { position: absolute; inset: 0; display: grid; place-content: center; font-size: 44px; font-weight: 300; font-variant-numeric: tabular-nums; }
+      #n.tick { animation: tick 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+      @keyframes rise { from { opacity: 0; translate: 0 14px; } }
+      @keyframes empty { to { stroke-dashoffset: 100; } }
+      @keyframes tick { from { opacity: 0; scale: 0.86; filter: blur(4px); } }
+      @media (max-height: 420px) { .ring { width: 80px; height: 80px; } #n { font-size: 34px; } h1 { font-size: 2.6rem; } }
+      @media (prefers-reduced-motion: reduce) { body > *, #n.tick { animation: none; } }
     </style>
   </head>
   <body>
-    <p>This page does not exist.<br /><a href="/">Open my portfolio</a></p>
-    <p lang="fr">Cette page n’existe pas.<br /><a href="/fr/" hreflang="fr">Ouvrir mon portfolio</a></p>
+    <div class="ring" aria-hidden="true">
+      <svg viewBox="0 0 104 104"><circle cx="52" cy="52" r="50" /><circle class="left" pathLength="100" cx="52" cy="52" r="50" /></svg>
+      <span id="n">5</span>
+    </div>
+    <h1 data-fr="Rien ici.">Nothing here.</h1>
+    <p data-fr="L’arrivée, c’est par là.">The finish line is this way.</p>
+    <a href="https://zayidu.github.io/" data-fr="C’est parti">Let’s go</a>
+    <script>
+      if (/^fr/i.test(navigator.language)) {
+        document.documentElement.lang = "fr";
+        document.querySelectorAll("[data-fr]").forEach((e) => (e.textContent = e.dataset.fr));
+      }
+      const go = () => location.replace(document.querySelector("a").href); // replace: the back button does not come back here
+      addEventListener("keydown", (e) => e.key === "Enter" && go());
+      const n = document.getElementById("n");
+      let left = 5;
+      const timer = setInterval(() => {
+        if (--left) {
+          n.textContent = left;
+          n.className = "";
+          n.offsetWidth; // starts the small animation again
+          n.className = "tick";
+        } else {
+          clearInterval(timer);
+          go();
+        }
+      }, 1000);
+    </script>
   </body>
 </html>
