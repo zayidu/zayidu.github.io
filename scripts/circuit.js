@@ -120,13 +120,25 @@
   /* Titles: a click folds or unfolds the section ----------------------------- */
   // Folded, its light is off and the current goes around the dot (see .off in circuit.css)
   const BYPASS = { start: -16, end: 52 }; // from the section top, same numbers in circuit.css
-  const bypassPath = "M20 0C20 11 3 9 3 21V47C3 59 20 57 20 68";
+  const bypassPath = "M20 0C20 11 -1 9 -1 21V47C-1 59 20 57 20 68";
   const moving = new Map();
+
+  // The current enters an open section: through its wire, then its title up to the last letter
+  const charge = (section) => {
+    if (calm || section.classList.contains("off")) return;
+    if (section.classList.contains("charge")) {
+      section.classList.remove("charge");
+      void section.offsetWidth;
+    }
+    section.classList.add("charge");
+  };
 
   const fold = (section, close, instant) => {
     const button = $(".fold", section);
 
     if (!button || section.classList.contains("off") === close) return;
+
+    section.classList.remove("charge");
 
     const from = section.offsetHeight;
 
@@ -137,6 +149,7 @@
     section.classList.toggle("off", close);
     section.classList.toggle("folded", close);
     section.previousElementSibling.classList.toggle("next-off", close);
+    if (section.classList.contains("hot")) charge(section);
     schedule();
 
     if (instant || calm) return;
@@ -155,6 +168,8 @@
     });
 
     moving.set(section, move);
+    // At once, not in the next frame: the light must not cross the bulb
+    update();
     move.onfinish = () => {
       moving.delete(section);
       section.classList.remove("folding");
@@ -176,6 +191,7 @@
     button.setAttribute("aria-expanded", "true");
     button.append(...heading.childNodes);
     heading.append(button);
+    button.addEventListener("animationend", () => section.classList.remove("charge"));
     section.insertAdjacentHTML(
       "beforeend",
       `<svg class="bypass" viewBox="0 0 24 68" aria-hidden="true"><path d="${bypassPath}"/><path class="live" pathLength="1" d="${bypassPath}"/></svg>`,
@@ -194,6 +210,11 @@
 
   // One light per straight piece of line: a single one unless sections are folded
   const pieces = [flow];
+  // The light ends in a glowing point, not in a cut
+  const tip = document.createElement("i");
+
+  tip.className = "tip";
+  flow.after(tip);
 
   const drawCurrent = (top, length, reach) => {
     const gaps = sections
@@ -207,7 +228,21 @@
         live.toggleAttribute("data-dead", done === 0);
         return [start + 1, start + BYPASS.end - BYPASS.start - 1];
       });
+
+    // A section that opens is drawn below the light for a moment: the light leaves room for its bulb
+    sections.forEach((section) => {
+      if (!section.classList.contains("folding") || section.classList.contains("off")) return;
+
+      const bulbTop = $("h2", section).getBoundingClientRect().top - top + 5;
+
+      gaps.push([bulbTop, bulbTop + 27]);
+    });
+    gaps.sort((a, b) => a[0] - b[0]);
+
     const bounds = [0, ...gaps.flat(), length];
+
+    tip.style.transform = `translateY(${flow.offsetTop + reach}px)`;
+    tip.hidden = reach < 8 || reach > length - 8 || gaps.some(([start, end]) => reach > start - 4 && reach < end + 4);
 
     while (pieces.length < gaps.length + 1) pieces.push(flow.parentNode.insertBefore(flow.cloneNode(), flow.nextSibling));
     pieces.forEach((piece, i) => {
@@ -226,6 +261,9 @@
   };
 
   /* Scroll: the current follows the reader, down to the bulb ----------------- */
+  let charged = intro ? 0 : Infinity; // how far the current may go, the opening lets it out: see below
+  let reach = 0;
+
   const update = () => {
     const headerBottom = header.getBoundingClientRect().bottom;
     const atEnd = innerHeight + scrollY >= root.scrollHeight - 6;
@@ -235,14 +273,23 @@
 
     const top = flow.getBoundingClientRect().top;
     const length = bulb.getBoundingClientRect().top - top;
-    const progress = calm || atEnd ? 1 : Math.max(0, Math.min(1, (innerHeight * 0.68 - top) / length));
+    // On the first screen the light goes as far as the first bulb, if the bulb is in view there
+    const firstBulb = sections[1].getBoundingClientRect().top + (sections[1].classList.contains("off") ? BYPASS.end + 6 : 18);
+    const least = firstBulb + scrollY < innerHeight - 24 ? firstBulb : 0;
+    const progress = calm || atEnd ? 1 : Math.max(0, Math.min(1, (Math.max(innerHeight * 0.68, least) - top) / length));
 
-    drawCurrent(top, length, length * progress);
-    bulb.classList.toggle("lit", progress > 0.99);
+    reach = Math.min(length * progress, charged);
+    drawCurrent(top, length, reach);
+    bulb.classList.toggle("lit", reach > length * 0.99);
     sections.forEach((section) => {
       const heading = $("h2", section);
 
-      if (heading) section.classList.toggle("hot", heading.getBoundingClientRect().top < top + length * progress);
+      if (!heading) return;
+
+      const hot = heading.getBoundingClientRect().top < top + reach;
+
+      if (hot && !section.classList.contains("hot")) charge(section);
+      section.classList.toggle("hot", hot);
     });
 
     // The section being read: its short wire carries the current (see .now)
@@ -285,6 +332,49 @@
     schedule();
     if (current >= 0) mark(current, true);
   }).observe($(".A .in"));
+
+  // Opening: the current leaves the picture and draws the line, it reaches the first bulb when the section is there
+  if (intro) {
+    const [about, first] = sections;
+    const wait = 350; // milliseconds, as in circuit.css
+    const travel = 600;
+
+    about.style.setProperty("--rest", "9999px");
+    shown.then(() => {
+      const [fade] = first.getAnimations();
+      const place = (el, side) => el.getBoundingClientRect()[side] - flow.getBoundingClientRect().top;
+      let before;
+      let time = 0;
+
+      const run = (now) => {
+        const from = place($(".plug", about), "bottom");
+        const to = place(first, "top");
+        const speed = (to - from) / travel;
+        const arriving = fade?.playState === "running";
+
+        time = before ? time + now - before : Number(fade?.currentTime ?? wait);
+        if (time > wait) {
+          const step = time < wait + travel || arriving ? speed : Math.max(speed, 0.7);
+
+          charged = Math.max(from, charged) + (before ? now - before : 0) * step;
+          // Never over the bulb while the section still fades in
+          if (arriving) charged = Math.min(charged, to);
+        }
+        before = now;
+        about.style.setProperty("--rest", `${time > wait ? Math.max(0, to - charged) : 9999}px`);
+        update();
+        if (charged <= reach || charged < to) {
+          requestAnimationFrame(run);
+          return;
+        }
+        charged = Infinity;
+        about.style.removeProperty("--rest");
+        update();
+      };
+
+      requestAnimationFrame(run);
+    });
+  }
 
   /* Pieces rise softly whenever they enter the screen ------------------------ */
   if (!calm) {
@@ -333,7 +423,7 @@
     ).observe(el);
   };
 
-  shown.then(() => $$(".A .ci,.A .chip,.A .tp li,.A .cable").forEach(powerOn));
+  shown.then(() => $$(".A .ci,.A .chip,.A .tp li,.A .cable,.site-foot").forEach(powerOn));
 
   /* How I connect SAP and React: loops while on screen ----------------------- */
   const card = $("#flow");

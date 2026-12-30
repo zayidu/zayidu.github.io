@@ -24,7 +24,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat&amp;family=Montserrat:wght@400;600&amp;display=swap" />
-    <link rel="stylesheet" href="css/circuit.css?v=11" />
+    <link rel="stylesheet" href="css/circuit.css?v=18" />
     <script src="scripts/theme.js?v=9"></script>
   </head>
   <body>
@@ -105,8 +105,8 @@
             <p class="role">SAP Architect <span>S/4HANA · RAP · CDS · Fiori · BTP · Cloud</span></p>
             <p class="tag">Keep the core clean. <em>Make the rest fast.</em></p>
             <p class="lead">
-              I turn ageing SAP applications into fast S/4HANA ones, ready for the next upgrade. From the first architecture sketch to the
-              final acceptance test, I stay on it.
+              I turn ageing SAP applications into fast S/4HANA ones, ready for the next upgrade. On the full stack side, I build
+              custom interfaces in React and Next.js. From the first architecture sketch to the final acceptance test, I stay on it.
             </p>
             <p>
               <span lang="en">After hours:</span> <span class="hob hob-fly">travel</span>, <span class="hob hob-swim">swim</span>,
@@ -140,8 +140,8 @@
               <p>PP, SD, MM, QM, PM, FI, S/4HANA Service, GRC, DMS</p>
             </div>
             <div class="chip">
-              <h3>Web, cloud and DevOps</h3>
-              <p>React, TypeScript, Node.js, MongoDB, Firebase, AWS, Docker, Python, abapGit, GitLab CI/CD, Jenkins, Jest, SonarQube</p>
+              <h3>Full stack, cloud and DevOps</h3>
+              <p>React, Next.js, Redux, TypeScript, Node.js, MongoDB, Firebase, AWS, Docker, Python, abapGit, GitLab CI/CD, Jenkins, Jest, SonarQube</p>
             </div>
           </div>
         </section>
@@ -657,9 +657,45 @@
       </div>
     </main>
     <footer class="A site-foot">
-      <span class="tri" aria-hidden="true"
-        ><i class="hob hob-fly"></i><i class="hob hob-swim"></i><i class="hob hob-bike"></i><i class="hob hob-run"></i></span
-      >© <span id="yr">2026</span> Zayidu Ansari
+      <!-- travel, swim, bike, run: the drawing, then the same one lit, seen only where the light is -->
+      <svg class="race" viewBox="0 0 276 24" width="276" height="24" aria-hidden="true">
+        <defs>
+          <g id="race" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <g style="stroke: var(--bike)">
+              <path d="M2 18Q12 6 22 18Q32 6 42 18" stroke-dasharray="2.5 3.2" />
+              <path d="M114 18h21.9m8.2 0h4m8.2 0H184" />
+              <circle cx="140" cy="18" r="4.1" />
+              <circle cx="152.2" cy="18" r="4.1" />
+              <g transform="translate(140 18) scale(.68)">
+                <path d="M0 0L5.5-8.5H15M7.5 0L5.5-8.5M7.5 0L15-8.5L18 0" stroke-width="1.4" />
+                <path d="M5-11L12.5-17L16-10.5M5-11L10.5-6.5L8 0" stroke-width="2" />
+                <circle cx="16" cy="-20.3" r="1.35" stroke-width="2.7" />
+              </g>
+            </g>
+            <g style="stroke: var(--swim)">
+              <path d="M48 18Q51.5 13 55 18T62 18T69 18T76 18T83 18T90 18H114" />
+              <path d="M62 14.5L70.9 12.1L72.9 7L78.4 9" />
+              <circle cx="74.6" cy="11.8" r=".9" stroke-width="1.8" />
+            </g>
+            <g style="stroke: var(--run)">
+              <path d="M184 18h8l3-4.5 4.5 9 3-7 2.5 2.5h57" />
+              <g transform="translate(224 17.2) scale(.68)" stroke-width="2">
+                <path d="M12.5-15L10-8L15.5-6.5L14.5-.8M10-8L7.5-3.5L1.5-3.8M12.5-15L16.5-11.5L20-14M12.5-15L7.5-14L5.5-10" />
+                <circle cx="14.5" cy="-20.3" r="1.35" stroke-width="2.7" />
+              </g>
+            </g>
+            <circle cx="268" cy="18" r="3.8" style="fill: var(--goal)" />
+          </g>
+        </defs>
+        <use href="#race" />
+        <path
+          class="plane"
+          transform="translate(37 5.4) rotate(-22) scale(.75)"
+          d="M9 0C9-.9 7.5-1.2 6-1.2H2.5L-1.5-6.5H-3.3L-1.5-1.2H-5L-6.8-3.3H-8L-7 0L-8 3.3H-6.8L-5 1.2H-1.5L-3.3 6.5H-1.5L2.5 1.2H6C7.5 1.2 9 .9 9 0Z"
+        />
+      </svg>
+      <svg class="race lit" viewBox="0 0 276 24" width="276" height="24" aria-hidden="true"><use href="#race" /></svg>
+      <span class="own">© <span id="yr">2026</span> Zayidu Ansari</span>
     </footer>
     <div id="ts" role="status"></div>
     <script>
@@ -683,7 +719,7 @@
         "SAP Architect": "Architecte SAP",
         "Keep the core clean.": "Un core propre.",
         "Make the rest fast.": "Des applications rapides.",
-        "I turn ageing SAP applications into fast S/4HANA ones, ready for the next upgrade. From the first architecture sketch to the final acceptance test, I stay on it.": "Je transforme des applications SAP vieillissantes en applications S/4HANA rapides, prêtes pour la prochaine montée de version. Du premier schéma d’architecture à la recette finale, je reste aux commandes.",
+        "I turn ageing SAP applications into fast S/4HANA ones, ready for the next upgrade. On the full stack side, I build custom interfaces in React and Next.js. From the first architecture sketch to the final acceptance test, I stay on it.": "Je transforme des applications SAP vieillissantes en applications S/4HANA rapides, prêtes pour la prochaine montée de version. Côté full stack, je crée des interfaces sur mesure en React et Next.js. Du premier schéma à la recette finale, je reste aux commandes.",
         "travel": "voyager",
         "swim": "nager",
         "bike": "pédaler",
@@ -697,7 +733,7 @@
         "BTP and integration": "BTP et intégration",
         "Functional areas": "Domaines fonctionnels",
         "PP, SD, MM, QM, PM, FI, S/4HANA Service, GRC, DMS": "PP, SD, MM, QM, PM, FI, S/4HANA Service, GRC, GED",
-        "Web, cloud and DevOps": "Web, cloud et DevOps",
+        "Full stack, cloud and DevOps": "Full stack, cloud et DevOps",
         "Senior Consultant, Lead Developer": "Consultant senior, lead developer",
         "Aug 2026 – Present": "Août 2026 – aujourd’hui",
         "Architecture and technical lead for the rebuild of a shop-floor cockpit on S/4HANA, for an aerospace client. SEGW and OData V2 replaced by RAP and OData V4.": "Architecture et pilotage technique de la refonte d’un cockpit atelier sur S/4HANA, pour un client de l’aéronautique. SEGW et OData V2 remplacés par RAP et OData V4.",
@@ -807,6 +843,6 @@
         "aria-label=Open NBA App": "Voir la démo : Application NBA",
       });
     </script>
-    <script src="scripts/circuit.js?v=9"></script>
+    <script src="scripts/circuit.js?v=11"></script>
   </body>
 </html>
