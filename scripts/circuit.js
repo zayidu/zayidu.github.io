@@ -8,7 +8,7 @@
   const behavior = calm ? "auto" : "smooth";
 
   // Opening: true while the name types itself and the rest of the page waits
-  const intro = root.classList.contains("intro") && scrollY < 20 && performance.now() < 2500;
+  const intro = root.classList.contains("intro") && scrollY < 20 && performance.now() < 2500 && !document.hidden; // not in a background tab
   let reveal = () => {};
   const shown = intro ? new Promise((resolve) => (reveal = resolve)) : Promise.resolve();
 
@@ -441,7 +441,7 @@
   update();
 
   /* Name: types itself when the page opens at the top ------------------------- */
-  // The text stays in the page: letters not typed yet are only painted transparent
+  // The text stays in the page: letters not typed yet are only clipped
   // It starts on one line in the middle of the screen, then glides to its place
   if (intro) {
     const cursor = $(".cur", title);
@@ -458,7 +458,6 @@
     }
 
     const last = letters.at(-1);
-    const untyped = new Range();
     const box = ([node, i]) => {
       const range = new Range();
 
@@ -471,7 +470,7 @@
 
     // Transforms only: the layout below never moves
     const centre = () => {
-      title.style.transform = surname.style.transform = cursor.style.translate = "";
+      title.style.transform = surname.style.transform = "";
 
       const home = title.getBoundingClientRect();
       const first = box(letters[0]);
@@ -513,7 +512,7 @@
         el.animate(path, { duration: 700, easing: el === surname ? "linear" : "cubic-bezier(.65,0,.2,1)" }).onfinish = () =>
           (el.style.transformOrigin = "");
       });
-      cursor.style.translate = cursor.style.animation = "";
+      cursor.style.animation = "";
       setTimeout(() => {
         root.classList.replace("intro", "shown");
         setTimeout(() => root.classList.remove("shown"), 1400);
@@ -521,36 +520,96 @@
       }, 310);
     };
 
-    const type = (count) => {
-      centre();
-      title.style.opacity = "";
+    // The cursor uncovers the name: letters and cursor move in the same frame, on every device.
+    // A copy leads the way, the real one waits at its place behind the edge
+    const pen = cursor.cloneNode();
+    const beat = { start: 200, letter: 70, breath: 90, end: 130 }; // milliseconds
+    let stops;
+    let height;
 
-      if (count === letters.length) {
-        CSS.highlights.delete("untyped");
-        setTimeout(land, 140);
+    // Where the edge stands after each letter, from the left of the title
+    const measure = () => {
+      centre();
+
+      const { left, top } = title.getBoundingClientRect();
+      const size = parseFloat(getComputedStyle(title).fontSize);
+      const place = (x) => (x - left) / scale;
+      const home = cursor.getBoundingClientRect();
+
+      stops = [{ x: place(box(letters[0]).left) - size * 0.03, wait: beat.start }];
+      letters.forEach((letter, i) => {
+        const { left: from, right: to } = box(letter);
+
+        // The space between the two words counts as a letter
+        if (i === secondWord) stops.push({ x: place(from), wait: beat.breath });
+        stops.push({ x: place(to), wait: 0 });
+      });
+      stops.push({ x: place(home.left), wait: beat.end });
+      height = (home.top - top) / scale;
+      pen.style.fontSize = `${size * scale}px`;
+    };
+
+    const draw = (x) => {
+      const { left, top, width } = title.getBoundingClientRect();
+
+      title.style.clipPath = `inset(-300px ${width / scale - x}px -300px -300px)`;
+      pen.style.transform = `translate(${left + x * scale}px, ${top + height * scale}px)`;
+    };
+
+    let index = 0; // the stop being left
+    let time = 0;
+    let before;
+
+    const type = (now) => {
+      // A busy phone slows the typing down for a moment, it never skips letters
+      time += Math.min(now - (before ?? now), 34);
+      // Back from another tab: the name is simply there
+      if (now - before > 1000) index = stops.length - 1;
+      before = now;
+
+      while (stops[index + 1] && time >= stops[index].wait + beat.letter) {
+        time -= stops[index++].wait + beat.letter;
+        // Again at each letter: the font may arrive late, the phone may be turned
+        measure();
+      }
+
+      const from = stops[index];
+      const to = stops[index + 1];
+
+      if (!to) {
+        measure();
+        draw(stops[index].x);
+        if (time < from.wait) {
+          requestAnimationFrame(type);
+          return;
+        }
+        pen.remove();
+        title.style.clipPath = "";
+        land();
         return;
       }
 
-      const from = box(letters[Math.max(count - 1, 0)]);
-      const end = box(last);
+      // Each letter starts and ends a little softer, like a key press
+      const part = Math.max(0, time - from.wait) / beat.letter;
+      const soft = part * part * (3 - 2 * part);
 
-      untyped.setStart(...letters[count]);
-      untyped.setEnd(last[0], last[1] + 1);
-      cursor.style.translate = `${((count ? from.right : from.left) - end.right) / scale}px`;
-
-      // An even rhythm looks robotic: vary it a little, and breathe between the two words
-      const pause = count ? 32 + Math.random() * 28 + (count === secondWord ? 65 : 0) : 170;
-
-      setTimeout(type, pause, count + 1);
+      draw(from.x + (to.x - from.x) * (part + soft) * 0.5);
+      requestAnimationFrame(type);
     };
 
     title.style.opacity = 0;
     cursor.style.animation = "none";
-    CSS.highlights.set("untyped", new Highlight(untyped));
+    pen.classList.add("pen");
     // Measured with the real font, but never waits long for it
     Promise.race([document.fonts.load("400 70px Caveat", "Zayidu Ansari"), new Promise((resolve) => setTimeout(resolve, 500))])
       .catch(() => {})
-      .then(() => type(0));
+      .then(() => {
+        measure();
+        draw(stops[0].x);
+        document.body.append(pen);
+        title.style.opacity = "";
+        requestAnimationFrame(type);
+      });
   }
 
   /* Footer: keeps the copyright year current */

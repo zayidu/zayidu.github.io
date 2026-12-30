@@ -130,7 +130,7 @@
 
   // Opening: the name types first, the rest follows (see .intro in css/circuit.css).
   // Not for links to a section, nor for readers who prefer less motion.
-  if (!location.hash && window.Highlight && CSS.highlights && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (!location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     root.classList.add("intro");
   }
 

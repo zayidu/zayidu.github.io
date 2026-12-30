@@ -2044,9 +2044,16 @@ html:not(.js) #lang {
     }
   }
 }
-/* name: letters not typed yet, see circuit.js */
-::highlight(untyped) {
-  color: transparent;
+/* name: the cursor that uncovers the letters, see circuit.js */
+.pen {
+  position: fixed;
+  left: 0;
+  top: 0;
+  margin: 0;
+  z-index: 3;
+  animation: none;
+  pointer-events: none;
+  will-change: transform;
 }
 /* top: headline */
 .A .role span {
