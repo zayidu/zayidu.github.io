@@ -1421,6 +1421,16 @@ section[id] {
 .ib.fr svg {
   color: var(--cu);
 }
+/* language button: the flag leads to French, the globe to English */
+#lang:lang(fr) svg,
+#lang:lang(en) .flg,
+html:not(.js) #lang {
+  display: none;
+}
+/* French: painted once its texts are in place (see theme.js) */
+.wait body {
+  visibility: hidden;
+}
 #hd .ib.fr:hover svg {
   color: inherit;
 }

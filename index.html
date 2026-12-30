@@ -9,9 +9,6 @@
       content="SAP Architect in the Paris region. S/4HANA and BTP application architecture, RAP, CDS, OData V4 and Fiori. Three SAP certifications, 11 years of experience."
     />
     <link rel="canonical" href="https://zayidu.github.io/" />
-    <link rel="alternate" hreflang="en" href="https://zayidu.github.io/" />
-    <link rel="alternate" hreflang="fr" href="https://zayidu.github.io/fr/" />
-    <link rel="alternate" hreflang="x-default" href="https://zayidu.github.io/" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Zayidu Ansari, SAP Architect: S/4HANA, RAP, Fiori and BTP" />
     <meta
@@ -27,8 +24,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat&amp;family=Montserrat:wght@400;600&amp;display=swap" />
-    <link rel="stylesheet" href="css/circuit.css?v=9" />
-    <script src="scripts/theme.js?v=7"></script>
+    <link rel="stylesheet" href="css/circuit.css?v=10" />
+    <script src="scripts/theme.js?v=8"></script>
   </head>
   <body>
     <header id="hd">
@@ -56,8 +53,15 @@
                 d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
               /></svg
           ></a>
-          <a class="ib fr" id="lang" href="fr/" hreflang="fr" lang="fr" title="Version française" aria-label="Version française"
-            ><i class="flg"></i>FR</a
+          <a class="ib fr" id="lang" href="?lang=fr" hreflang="fr" lang="fr" title="Version française" aria-label="Version française"
+            ><i class="flg"></i
+            ><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <g fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="9.5" />
+                <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
+                <path d="M2.5 12h19" />
+              </g></svg
+            >FR</a
           >
           <button
             class="ib th"
@@ -105,7 +109,7 @@
               final acceptance test, I stay on it.
             </p>
             <p>
-              After hours: <span class="hob hob-fly">travel</span>, <span class="hob hob-swim">swim</span>,
+              <span lang="en">After hours:</span> <span class="hob hob-fly">travel</span>, <span class="hob hob-swim">swim</span>,
               <span class="hob hob-bike">bike</span>, <span class="hob hob-run">run</span>. Repeat.
             </p>
           </div>
@@ -392,7 +396,7 @@
                   <li>Firebase</li>
                 </ul>
                 <div class="ft">
-                  <i class="led on"></i><a href="https://clone-zayidu.web.app/" target="_blank" rel="noopener">Open Google Clone</a>
+                  <i class="led on"></i><a href="https://clone-zayidu.web.app/" target="_blank" rel="noopener" aria-label="Open Google Clone">Open Google Clone</a>
                 </div>
               </div>
             </li>
@@ -409,7 +413,7 @@
                 </ul>
                 <div class="ft">
                   <i class="led on"></i
-                  ><a href="https://zclone-12c6a.firebaseapp.com/" target="_blank" rel="noopener">Open YouTube Clone</a>
+                  ><a href="https://zclone-12c6a.firebaseapp.com/" target="_blank" rel="noopener" aria-label="Open YouTube Clone">Open YouTube Clone</a>
                 </div>
               </div>
             </li>
@@ -424,7 +428,7 @@
                   <li>Firebase</li>
                 </ul>
                 <div class="ft">
-                  <i class="led on"></i><a href="https://nba-full-stack-59c4b.web.app/" target="_blank" rel="noopener">Open NBA App</a>
+                  <i class="led on"></i><a href="https://nba-full-stack-59c4b.web.app/" target="_blank" rel="noopener" aria-label="Open NBA App">Open NBA App</a>
                 </div>
               </div>
             </li>
@@ -658,6 +662,151 @@
       >© <span id="yr">2026</span> Zayidu Ansari
     </footer>
     <div id="ts" role="status"></div>
-    <script src="scripts/circuit.js?v=7"></script>
+    <script>
+      // The page in French. Left: a text exactly as written above. Right: its translation.
+      // Texts missing here stay as they are. See scripts/theme.js
+      window.siteLanguage?.({
+        "Zayidu Ansari, SAP Architect: S/4HANA, RAP, Fiori and BTP": "Zayidu Ansari, architecte SAP : S/4HANA, RAP, Fiori et BTP",
+        "SAP Architect in the Paris region. S/4HANA and BTP application architecture, RAP, CDS, OData V4 and Fiori. Three SAP certifications, 11 years of experience.": "Architecte SAP en Île-de-France. Architecture applicative S/4HANA et BTP, RAP, CDS, OData V4 et Fiori. Trois certifications SAP, 11 ans d’expérience.",
+        "Zayidu Ansari, back to the top": "Zayidu Ansari, retour en haut de la page",
+        "Back to the top": "Retour en haut",
+        "About": "À propos",
+        "Skills": "Compétences",
+        "Experience": "Expérience",
+        "Projects": "Projets",
+        "Education": "Formation",
+        "Version française": "English version",
+        "FR": "EN",
+        "Dark mode": "Mode sombre",
+        "Day mode": "Mode jour",
+        "Portrait of Zayidu Ansari": "Portrait de Zayidu Ansari",
+        "SAP Architect": "Architecte SAP",
+        "Keep the core clean.": "Un core propre.",
+        "Make the rest fast.": "Des applications rapides.",
+        "I turn ageing SAP applications into fast S/4HANA ones, ready for the next upgrade. From the first architecture sketch to the final acceptance test, I stay on it.": "Je transforme des applications SAP vieillissantes en applications S/4HANA rapides, prêtes pour la prochaine montée de version. Du premier schéma d’architecture à la recette finale, je reste aux commandes.",
+        "travel": "voyager",
+        "swim": "nager",
+        "bike": "pédaler",
+        "run": "courir",
+        ". Repeat.": ". Et recommencer.",
+        "S/4HANA, clean core, in-app and side-by-side extensibility, SEGW to RAP, code audits, design documents": "S/4HANA, clean core, extensibilité in-app et side-by-side, refonte SEGW vers RAP, audit de code, dossiers d’architecture",
+        "ABAP and RAP": "ABAP et RAP",
+        "ABAP OO, RAP managed and unmanaged, CDS view entities, AMDP, OData V2 and V4, BAPI, BAdI, user exits, IDoc, Adobe Forms": "ABAP OO, RAP managed et unmanaged, CDS view entities, AMDP, OData V2 et V4, BAPI, BAdI, user exits, IDoc, Adobe Forms",
+        "Fiori and UI5": "Fiori et UI5",
+        "Fiori Elements, freestyle SAPUI5, Fiori Launchpad, SAP Business Application Studio, Web Dynpro, FPM": "Fiori Elements, SAPUI5 freestyle, Fiori Launchpad, SAP Business Application Studio, Web Dynpro, FPM",
+        "BTP and integration": "BTP et intégration",
+        "Functional areas": "Domaines fonctionnels",
+        "PP, SD, MM, QM, PM, FI, S/4HANA Service, GRC, DMS": "PP, SD, MM, QM, PM, FI, S/4HANA Service, GRC, GED",
+        "Web, cloud and DevOps": "Web, cloud et DevOps",
+        "Senior Consultant, Lead Developer": "Consultant senior, lead developer",
+        "Aug 2026 – Present": "Août 2026 – aujourd’hui",
+        "Architecture and technical lead for the rebuild of a shop-floor cockpit on S/4HANA, for an aerospace client. SEGW and OData V2 replaced by RAP and OData V4.": "Architecture et pilotage technique de la refonte d’un cockpit atelier sur S/4HANA, pour un client de l’aéronautique. SEGW et OData V2 remplacés par RAP et OData V4.",
+        "Rendering 12 times faster than the legacy application.": "Affichage 12 fois plus rapide que l’application existante.",
+        "Unmanaged RAP on CDS view entities, with actions and a custom query. Standalone package, no existing object modified.": "RAP unmanaged sur CDS view entities, avec actions et custom query. Package autonome, aucun objet existant modifié.",
+        "SAPUI5 front end for shop-floor tablets and desktops.": "Front-end SAPUI5 pour tablettes d’atelier et postes de travail.",
+        "Work packages for three consultants, rules on shared objects, internal acceptance testing.": "Découpage en lots pour trois consultants, règles sur les objets partagés, recette interne.",
+        "Company website": "Site de l’entreprise",
+        "Worldgrid (Alten), formerly Eviden / Atos": "Worldgrid (Alten), ex-Eviden / Atos",
+        "Senior SAP Software Engineer": "Ingénieur logiciel senior SAP",
+        "Feb 2023 – Jul 2026": "Févr. 2023 – juil. 2026",
+        "Target architecture and technical lead for the Enedis upgrade to SAP S/4HANA 2023.": "Architecture cible et pilotage technique de la montée de version SAP S/4HANA 2023 pour Enedis.",
+        "Side-by-side extensions on SAP BTP. On-premise to cloud integration with Integration Suite: iFlows, Cloud Connector, APIs.": "Extensions side-by-side sur SAP BTP. Intégration on-premise et cloud avec Integration Suite : iFlows, Cloud Connector, API.",
+        "Service commitments solution for a public utility in Spain: SLA engine in ABAP, RAP, OData V4, Fiori Elements.": "Solution d’engagements de service pour un service public en Espagne : moteur de SLA en ABAP, RAP, OData V4, Fiori Elements.",
+        "Enhancements in GRC, Web Dynpro, DMS and Purchasing. Fiori Launchpad configuration.": "Évolutions GRC, Web Dynpro, GED et Achats. Configuration du Fiori Launchpad.",
+        "Code reviews, Git workflows and GitLab CI/CD.": "Revues de code, workflows Git et CI/CD sous GitLab.",
+        "Senior Software Engineer": "Ingénieur logiciel senior",
+        "Feb 2022 – Nov 2022": "Févr. 2022 – nov. 2022",
+        "Mobile calendar widget in React for the flight booking flow.": "Widget calendrier mobile en React pour le parcours de réservation de vols.",
+        "Digital Menu and advance booking widget, reworked with the UI/UX team.": "Menu numérique et widget de réservation avancée, repris avec l’équipe UI/UX.",
+        "WCAG-compliant interfaces, tested with Jest and Enzyme in Jenkins pipelines.": "Interfaces conformes WCAG, testées avec Jest et Enzyme dans des pipelines Jenkins.",
+        "Booking widget demo": "Démo du widget de réservation",
+        "Digital menu": "Menu numérique",
+        "Full Stack Engineer": "Ingénieur full-stack",
+        "Jul 2020 – Feb 2022": "Juil. 2020 – févr. 2022",
+        "Front-end framework and coding standards for the team.": "Framework front-end et standards de code de l’équipe.",
+        "Member portal, budgeting tool and email reporting for MGA operations.": "Portail membres, outil de budgétisation et reporting par e-mail pour l’activité MGA.",
+        "Responsive SAPUI5 prototypes, REST APIs with HANA XS.": "Prototypes responsive en SAPUI5, API REST avec HANA XS.",
+        "Earlier SAP roles": "Premiers postes SAP",
+        "Jun 2015 – May 2020": "Juin 2015 – mai 2020",
+        "SAP UI5 / ABAP Consultant": "Consultant SAP UI5 / ABAP",
+        "Nov 2019 – May 2020": "Nov. 2019 – mai 2020",
+        "Senior Consultant, UI Developer": "Consultant senior, développeur UI",
+        "Jun 2019 – Sep 2019": "Juin 2019 – sept. 2019",
+        "Bristlecone, for Mahindra & Mahindra": "Bristlecone, pour Mahindra & Mahindra",
+        "Techno-Functional Consultant": "Consultant techno-fonctionnel",
+        "Feb 2019 – Jun 2019": "Févr. 2019 – juin 2019",
+        "ABAP Developer, Team Lead": "Développeur ABAP, chef d’équipe",
+        "Jun 2015 – Jan 2019": "Juin 2015 – janv. 2019",
+        "VAT implementation for Saudi Arabia and the UAE, rated 5/5 in the customer satisfaction survey.": "Mise en œuvre de la TVA pour l’Arabie saoudite et les Émirats, notée 5/5 à l’enquête de satisfaction client.",
+        "Lead of three ABAP developers on the L&T Finance GST project: BTE in FBL3N, SAP Notes.": "Encadrement de trois développeurs ABAP sur le projet GST de L&T Finance : BTE dans FBL3N, notes SAP.",
+        "EHP 7 to EHP 8 migration in two phases, from requirements to post-migration validation.": "Migration EHP 7 vers EHP 8 en deux étapes, de l’analyse des besoins à la validation.",
+        "Material master loads from inbound MDG IDocs for Colgate-Palmolive.": "Chargement du master article par IDocs MDG entrants pour Colgate-Palmolive.",
+        "OData services and SAPUI5 apps for QM and PM notifications.": "Services OData et applications SAPUI5 pour les notifications QM et PM.",
+        "Bill of materials process with SolidWorks and Revit.": "Processus de nomenclature (BOM) avec SolidWorks et Revit.",
+        "Web Dynpro with FPM, SmartForms, Adobe Forms, ALV, user exits, BAdIs.": "Web Dynpro avec FPM, SmartForms, Adobe Forms, ALV, user exits, BAdIs.",
+        "ABAP training for new joiners.": "Formation ABAP des nouveaux arrivants.",
+        "Full work history on LinkedIn": "Parcours complet sur LinkedIn",
+        "Verify badge": "Vérifier le badge",
+        "French": "Français",
+        "French Ministry of National Education, Alliance Française, Paris": "Ministère français de l’Éducation nationale, Alliance française, Paris",
+        "DELF B2 certificate of Zayidu Ansari, personal details hidden": "Diplôme DELF B2 de Zayidu Ansari, informations personnelles masquées",
+        "About this diploma": "En savoir plus sur ce diplôme",
+        "Screenshot of Strava Automation on AWS": "Capture d’écran : Automatisation Strava sur AWS",
+        "Strava Automation on AWS": "Automatisation Strava sur AWS",
+        "Daily pipeline that collects my Strava data, backs it up and publishes a stats page.": "Pipeline quotidien qui collecte mes données Strava, les sauvegarde et publie une page de statistiques.",
+        "Personal project": "Projet personnel",
+        "Screenshot of YouTube Automation on AWS": "Capture d’écran : Automatisation YouTube sur AWS",
+        "YouTube Automation on AWS": "Automatisation YouTube sur AWS",
+        "Scheduled pipeline for content processing and release tracking. Serverless, so nothing runs between jobs.": "Pipeline planifié pour le traitement de contenus et le suivi des publications. En serverless, rien ne tourne entre deux exécutions.",
+        "Screenshot of Google Clone": "Capture d’écran : Clone de Google",
+        "Google Clone": "Clone de Google",
+        "Google search page in React, with custom hooks.": "Page de recherche Google en React, avec des hooks personnalisés.",
+        "Open Google Clone": "Voir la démo",
+        "Screenshot of YouTube Clone": "Capture d’écran : Clone de YouTube",
+        "YouTube Clone": "Clone de YouTube",
+        "YouTube interface in React, hosted on Firebase.": "Interface YouTube en React, hébergée sur Firebase.",
+        "Open YouTube Clone": "Voir la démo",
+        "Screenshot of NBA App": "Capture d’écran : Application NBA",
+        "NBA App": "Application NBA",
+        "NBA news app, made for phones.": "Application d’actualités NBA, pensée pour le mobile.",
+        "Open NBA App": "Voir la démo",
+        "Show older projects (4)": "Voir les projets plus anciens (4)",
+        "Hide older projects": "Masquer les projets plus anciens",
+        "Screenshot of Netflix Clone": "Capture d’écran : Clone de Netflix",
+        "Netflix Clone": "Clone de Netflix",
+        "Netflix interface in React, with in-app search.": "Interface Netflix en React, avec recherche intégrée.",
+        "Demo offline": "Démo hors ligne",
+        "Screenshot of Instagram Clone": "Capture d’écran : Clone d’Instagram",
+        "Instagram Clone": "Clone d’Instagram",
+        "Instagram-style app with sign-in, account emails and image storage.": "Application de type Instagram : connexion, e-mails de compte et stockage d’images.",
+        "Screenshot of zDevConnector": "Capture d’écran : zDevConnector",
+        "Discussion network for developers.": "Réseau d’échange entre développeurs.",
+        "Screenshot of Bookaholic": "Capture d’écran : Bookaholic",
+        "Book reviews by registered readers.": "Critiques de livres publiées par des lecteurs inscrits.",
+        "From CDS view to Fiori or React app": "De la vue CDS à l’application Fiori ou React",
+        "The data model: a CDS view entity on SAP HANA.": "Le modèle de données : une CDS view entity sur SAP HANA.",
+        "The service definition, exposed as OData V4 through a binding.": "La définition du service, exposée en OData V4 par un binding.",
+        "Fiori Elements: annotations describe the list, SAP builds the screen.": "Fiori Elements : les annotations décrivent la liste, SAP génère l’écran.",
+        "React: the app reads the same OData service, with typed data.": "React : l’application lit le même service OData, avec des données typées.",
+        "React renders the list, in a design made to measure.": "React affiche la liste, avec un design sur mesure.",
+        "Amalorpavam Higher Secondary School, Puducherry": "Amalorpavam Higher Secondary School, Pondichéry",
+        "Secondary Studies": "Études secondaires",
+        "First Class with 92%": "Mention Très Bien, 92 %",
+        "Higher Secondary Studies": "Études secondaires supérieures (équivalent baccalauréat)",
+        "First Class with 85%": "Mention Très Bien, 85 %",
+        "Pondicherry University, SMVEC, India": "Université de Pondichéry, SMVEC, Inde",
+        "Bachelor of Technology in": "Licence de technologie en",
+        "Electrical and Electronics Engineering": "génie électrique et électronique",
+        "First Class with 7.9 CGPA": "Mention Très Bien, moyenne de 7,9/10",
+        "Let's keep in touch": "Restons en contact",
+        "Email me or connect here.": "Écrivez-moi ou retrouvez-moi ici.",
+        "Email copied": "E-mail copié",
+        "Copy email": "Copier l’e-mail",
+        "aria-label=Open Google Clone": "Voir la démo : Clone de Google",
+        "aria-label=Open YouTube Clone": "Voir la démo : Clone de YouTube",
+        "aria-label=Open NBA App": "Voir la démo : Application NBA",
+      });
+    </script>
+    <script src="scripts/circuit.js?v=8"></script>
   </body>
 </html>

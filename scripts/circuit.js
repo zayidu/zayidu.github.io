@@ -1,5 +1,5 @@
 // Circuit design: header, scroll light and small animations.
-// Shared by the English and French pages. All text lives in the HTML.
+// All text lives in the HTML, in both languages.
 (() => {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -115,13 +115,6 @@
     goTo(0);
     // Keyboard only: after a tap or a mouse click it would leave a frame around the first item
     if (event.currentTarget.matches(":focus-visible")) links[0].focus({ preventScroll: true });
-  });
-
-  // The other language opens at the same section
-  $("#lang").addEventListener("click", (event) => {
-    const link = event.currentTarget;
-
-    link.href = link.getAttribute("href").split("#")[0] + (current > 0 ? links[current].hash : "");
   });
 
   /* Titles: a click folds or unfolds the section ----------------------------- */
@@ -417,6 +410,14 @@
     },
     { threshold: 0.3 },
   ).observe($(".fs", card));
+
+  /* The other language: what depends on the length of the words is measured again */
+  document.addEventListener("site-language", () => {
+    $(".ex", card).textContent = steps[step].dataset.text;
+    if (landedAt !== null) landedAt = scrollY;
+    mark(Math.max(current, 0), true);
+    schedule();
+  });
 
   /* Copy email --------------------------------------------------------------- */
   const toast = $("#ts");

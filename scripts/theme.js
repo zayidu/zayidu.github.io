@@ -1,37 +1,123 @@
 // Language and day / dark mode: the device decides until the reader chooses with a button.
 // Loaded in <head> so both apply before first paint.
 
-// Language. Only the main address chooses: a link to /fr/ always opens in French.
+// Language. The page is written in English, its French texts are listed at the end of index.html.
+// Order: a link that asks for one (?lang=fr, also used by /fr/), the reader's choice, the device.
 (() => {
   const STORAGE_KEY = "portfolio-language";
-  let saved = null;
+  const ATTRIBUTES = ["title", "aria-label", "alt", "content", "data-text", "data-done", "data-title-dark", "data-title-day"];
+  const root = document.documentElement;
+  const address = new URL(location.href);
+  const asked = address.searchParams.get("lang");
+  const known = (language) => (language === "fr" || language === "en" ? language : null);
 
-  try {
-    saved = localStorage.getItem(STORAGE_KEY);
-  } catch (error) {
-    // Storage blocked: the device language is used, and the button still works (see fromFrench)
-  }
-
-  const french = new URL("fr/", location.href.split(/[?#]/)[0]).href;
-  const fromFrench = document.referrer.startsWith(french);
-  const goingBack = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
-  const wanted = saved || (/^fr\b/i.test(navigator.language) ? "fr" : "en");
-
-  if (document.documentElement.lang === "en" && wanted === "fr" && !fromFrench && !goingBack && location.protocol !== "file:") {
-    location.replace(french + location.search + location.hash);
-  }
-
-  document.addEventListener("click", (event) => {
-    const link = event.target.closest?.("#lang");
-
-    if (!link) return;
-
+  // Storage can be blocked: the button still works, the choice is just not remembered
+  const read = (storage) => {
     try {
-      localStorage.setItem(STORAGE_KEY, link.hreflang);
+      return known(window[storage].getItem(STORAGE_KEY));
     } catch (error) {
-      // Not remembered, see above.
+      return null;
     }
-  });
+  };
+
+  const save = (storage, language) => {
+    try {
+      window[storage].setItem(STORAGE_KEY, language);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  };
+
+  // Back to the plain address, without ?lang
+  const tidy = () => {
+    address.searchParams.delete("lang");
+    history.replaceState(history.state, "", address.pathname + address.search + location.hash);
+  };
+
+  // A link only decides for its own tab, the button decides for good
+  if (known(asked) && save("sessionStorage", asked)) tidy();
+
+  let language = known(asked) || read("sessionStorage") || read("localStorage") || (/^fr\b/i.test(navigator.language) ? "fr" : "en");
+  let texts = [];
+
+  // French: nothing is painted until the texts are in place, at the end of the page
+  root.classList.toggle("wait", language === "fr");
+  document.addEventListener("DOMContentLoaded", () => root.classList.remove("wait"));
+
+  const apply = () => {
+    const button = document.querySelector("#lang");
+    const other = language === "fr" ? "en" : "fr";
+
+    root.lang = language;
+    texts.forEach((text) => text.write(text[language]));
+    button.lang = button.hreflang = other;
+    button.href = `?lang=${other}`;
+  };
+
+  // Lists every text of the page that has a translation, once
+  const collect = (french) => {
+    const add = (en, translation, write) => {
+      if (translation) texts.push({ en, fr: en.replace(/\S[^]*\S|\S/, () => translation), write });
+    };
+    const clean = (text) => text.replace(/[ \n\t]+/g, " ").replace(/^ | $/g, "");
+    const nodes = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+
+    while (nodes.nextNode()) {
+      const node = nodes.currentNode;
+
+      if (!node.parentNode.closest("script, style, pre")) add(node.data, french[clean(node.data)], (text) => (node.data = text));
+    }
+
+    document.querySelectorAll(ATTRIBUTES.map((name) => `[${name}]`)).forEach((el) => {
+      // Link previews keep their own language
+      if (el.matches("[property]")) return;
+
+      ATTRIBUTES.forEach((name) => {
+        const value = el.getAttribute(name);
+
+        if (value) add(value, french[`${name}=${value}`] || french[clean(value)], (text) => el.setAttribute(name, text));
+      });
+    });
+  };
+
+  // The reader stays on the same line: texts above it are longer or shorter in the other language
+  const keepPlace = (change) => {
+    const top = document.querySelector("#hd").offsetHeight;
+    const line =
+      scrollY > 20 &&
+      [...document.querySelectorAll("main :is(h3, p, li, .chip, .ct)")].find((el) => {
+        const box = el.getBoundingClientRect();
+
+        return box.width && box.top >= top + 60;
+      });
+    const before = line && line.getBoundingClientRect().top;
+
+    root.style.overflowAnchor = "none";
+    change();
+    if (line) scrollBy({ top: line.getBoundingClientRect().top - before, behavior: "instant" });
+    requestAnimationFrame(() => requestAnimationFrame(() => (root.style.overflowAnchor = "")));
+  };
+
+  // Called once by index.html, with the French texts
+  window.siteLanguage = (french) => {
+    collect(french);
+    if (language === "fr") apply();
+    root.classList.remove("wait");
+
+    document.querySelector("#lang").addEventListener("click", (event) => {
+      // Opened in a new tab: the link does it
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+
+      event.preventDefault();
+      language = language === "fr" ? "en" : "fr";
+      save("localStorage", language);
+      save("sessionStorage", language);
+      if (address.searchParams.has("lang")) tidy();
+      keepPlace(apply);
+      document.dispatchEvent(new Event("site-language"));
+    });
+  };
 })();
 
 // Day / dark mode
@@ -105,6 +191,8 @@
 
     button.hidden = false;
     applyTheme(isDark() ? "dark" : "day");
+    // Its hint exists in both languages
+    document.addEventListener("site-language", () => applyTheme(isDark() ? "dark" : "day"));
 
     button.addEventListener("click", () => {
       const theme = isDark() ? "day" : "dark";
@@ -135,7 +223,7 @@
     });
   });
 
-  // Keep the EN and FR pages in step: other open tabs, and pages restored by Back.
+  // Keep other open tabs in step, and pages restored by Back.
   window.addEventListener("storage", (event) => {
     if (event.key === STORAGE_KEY) {
       applyTheme(wantedTheme());
