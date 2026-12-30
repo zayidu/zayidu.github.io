@@ -23,6 +23,8 @@
   const flow = $(".A .flow");
   const bulb = $(".A .bulb");
   const sections = $$(".A section");
+  const up = $("#up");
+  const foot = $(".site-foot");
 
   /* Menu: the light runs to the current section ---------------------------- */
   let current = -1;
@@ -115,6 +117,12 @@
     goTo(0);
     // Keyboard only: after a tap or a mouse click it would leave a frame around the first item
     if (event.currentTarget.matches(":focus-visible")) links[0].focus({ preventScroll: true });
+  });
+
+  up.addEventListener("click", (event) => {
+    // From the keyboard: the button goes away, so the focus moves to the menu
+    if (!event.detail) links[0].focus({ preventScroll: true });
+    goTo(0);
   });
 
   /* Titles: a click folds or unfolds the section ----------------------------- */
@@ -269,6 +277,9 @@
     const atEnd = innerHeight + scrollY >= root.scrollHeight - 6;
 
     header.classList.toggle("up", scrollY > 12);
+    up.classList.toggle("on", scrollY > Math.min(600, innerHeight * 0.75));
+    up.style.setProperty("--left", 1 - Math.max(0, Math.min(1, scrollY / (root.scrollHeight - innerHeight || 1))));
+    up.style.setProperty("--lift", `${Math.min(0, foot.getBoundingClientRect().top - innerHeight)}px`);
     header.classList.toggle("nmd", title.getBoundingClientRect().bottom < headerBottom + 8);
 
     const top = flow.getBoundingClientRect().top;
