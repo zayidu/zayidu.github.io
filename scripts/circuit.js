@@ -412,7 +412,7 @@
 
     if (!intro) rise.observe($(".A h1"));
     shown.then(() =>
-      $$(".A .plug,.A .chip,.A .job,.A .tp li,.A .cable,.A .pj>li,.A #flow,.A .ci li,.A .ct").forEach((el) => rise.observe(el)),
+      $$(".A .plug,.A .duel,.A .chip,.A .job,.A .tp li,.A .cable,.A .pj>li,.A #flow,.A .ci li,.A .ct").forEach((el) => rise.observe(el)),
     );
   }
 
@@ -435,6 +435,15 @@
   };
 
   shown.then(() => $$(".A .ci,.A .chip,.A .tp li,.A .cable,.site-foot").forEach(powerOn));
+
+  /* Latest result: both applications start together, the old one arrives 12 times later */
+  const duel = $(".duel");
+
+  $("#race-both").addEventListener("click", () => {
+    duel.classList.remove("go");
+    void duel.offsetWidth;
+    duel.classList.add("go");
+  });
 
   /* How I connect SAP and React: loops while on screen ----------------------- */
   const card = $("#flow");

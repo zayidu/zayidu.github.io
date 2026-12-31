@@ -2079,6 +2079,7 @@ html:not(.js) #lang {
 .A #certification > h2:before {
   --wire: var(--run);
 }
+.A #result > h2:before,
 .A #certification-b2 > h2:before {
   --wire: var(--fly);
 }
@@ -2260,6 +2261,116 @@ html:not(.js) #lang {
   53%,
   100% {
     background-position-x: 10%;
+  }
+}
+/* round button */
+.A .btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1.5px solid var(--cu);
+  border-radius: 22px;
+  background: var(--bg);
+  color: var(--cu);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    background 0.3s,
+    color 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  .A .btn:hover {
+    background: var(--cu);
+    color: var(--bg);
+  }
+}
+/* latest result: two bars on the same scale of time */
+.A .duel {
+  padding: 26px 28px;
+  border: 1px solid var(--off);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.A .fact {
+  display: grid;
+  grid-template-columns: auto minmax(0, 52ch);
+  justify-content: start;
+  gap: 8px 28px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.A .fact strong {
+  font-size: clamp(60px, 8vw, 88px);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--cu);
+}
+.A .fact b {
+  color: var(--st);
+  font-weight: 600;
+}
+.A .lane {
+  display: grid;
+  grid-template-columns: 168px 1fr;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 5px 0;
+  font-size: 14px;
+}
+.A .lane i {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--pin);
+  transform-origin: left;
+}
+.A .lane .new {
+  width: 8.333%; /* 1 / 12 */
+  background: #ff9d1c;
+  box-shadow: 0 0 8px rgba(255, 170, 60, 0.6);
+}
+.A .duel .btn {
+  margin-top: 16px;
+}
+.A .go .lane i {
+  animation: lane 6s linear backwards;
+}
+.A .go .lane .new {
+  animation-duration: 0.5s;
+}
+@keyframes lane {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .A .go .lane i {
+    animation: none;
+  }
+  .A .duel .btn {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .A .duel {
+    padding: 20px;
+  }
+  .A .fact,
+  .A .lane {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+html:not(.js) .A .duel .btn {
+  display: none; /* it needs the script */
+}
+@media print {
+  .A .duel {
+    break-inside: avoid;
+  }
+  .A .duel .btn {
+    display: none;
   }
 }
 /* opening: the name crosses the page without making it wider */

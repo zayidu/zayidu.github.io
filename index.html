@@ -24,7 +24,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat&amp;family=Montserrat:wght@400;600&amp;display=swap" />
-    <link rel="stylesheet" href="css/circuit.css?v=19" />
+    <link rel="stylesheet" href="css/circuit.css?v=22" />
     <script src="scripts/theme.js?v=9"></script>
   </head>
   <body>
@@ -112,6 +112,23 @@
               <span lang="en">After hours:</span> <span class="hob hob-fly">travel</span>, <span class="hob hob-swim">swim</span>,
               <span class="hob hob-bike">bike</span>, <span class="hob hob-run">run</span>. Repeat.
             </p>
+          </div>
+        </section>
+
+        <!-- Latest result: both bars grow at the same speed, the old one needs 12 times longer -->
+        <section id="result">
+          <h2>Latest result</h2>
+          <div class="duel">
+            <div class="fact">
+              <strong>12×</strong>
+              <p>
+                <b>faster rendering than the old application.</b>
+                A shop-floor cockpit rebuilt on S/4HANA for an aerospace client, with RAP, OData V4 and SAPUI5.
+              </p>
+            </div>
+            <div class="lane"><span>New application</span><i class="new"></i></div>
+            <div class="lane"><span>Old application</span><i></i></div>
+            <button type="button" class="btn" id="race-both">Run both</button>
           </div>
         </section>
 
@@ -716,6 +733,12 @@
         "Back to the top": "Retour en haut",
         "Top": "Haut",
         "About": "À propos",
+        "Latest result": "Dernier résultat",
+        "faster rendering than the old application.": "plus rapide à l’affichage que l’ancienne application.",
+        "A shop-floor cockpit rebuilt on S/4HANA for an aerospace client, with RAP, OData V4 and SAPUI5.": "Un cockpit atelier refait sur S/4HANA pour un client de l’aéronautique, avec RAP, OData V4 et SAPUI5.",
+        "New application": "Nouvelle application",
+        "Old application": "Ancienne application",
+        "Run both": "Lancer les deux",
         "Skills": "Compétences",
         "Experience": "Expérience",
         "Projects": "Projets",
@@ -852,6 +875,6 @@
         "aria-label=Open NBA App": "Voir la démo : Application NBA",
       });
     </script>
-    <script src="scripts/circuit.js?v=12"></script>
+    <script src="scripts/circuit.js?v=15"></script>
   </body>
 </html>
