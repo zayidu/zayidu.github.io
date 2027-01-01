@@ -1812,10 +1812,10 @@ html:not(.js) #lang {
       3px 0;
     transition:
       background-color 0.5s,
-      background-size 0.3s,
-      border-color 0.3s,
+      background-size 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+      border-color 0.45s,
       box-shadow 0.5s,
-      transform 0.3s cubic-bezier(0.3, 1.8, 0.5, 1);
+      transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
   }
   .js .A .hot:not(.off, .end) > h2:after {
     --mark: #5c2a08;
@@ -1831,13 +1831,16 @@ html:not(.js) #lang {
   /* its wire is the contact: folded, it lifts and cuts the current, like the switches of the jobs */
   .js .A section:not(.end) > h2:before {
     transform-origin: 14px 50%;
-    transition: transform 0.4s cubic-bezier(0.3, 1.8, 0.5, 1);
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
   }
   .js .A section.off:not(.end) > h2:before {
     background: var(--cu);
     transform: rotate(-26deg) scaleX(0.8);
   }
   /* folded: the light is off, the current takes its own line around the dot */
+  .A .fold {
+    transition: color 0.45s;
+  }
   .A .off > h2 .fold {
     color: var(--soft);
   }
@@ -1859,7 +1862,7 @@ html:not(.js) #lang {
   .A .next-off:before {
     bottom: 15px;
   }
-  .A .off > .bypass {
+  .A :is(.off, .folding) > .bypass {
     display: block;
     position: absolute;
     left: 1.5px;
@@ -1901,20 +1904,59 @@ html:not(.js) #lang {
     width: 22px;
     transform-origin: 0 50%;
   }
-  .A .off > .bypass {
+  .A :is(.off, .folding) > .bypass {
     left: -10.5px;
   }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  .A .off > .bypass {
+  /* the straight line bends around the dot, and straightens again when the section opens */
+  .A .bypass path {
     transform-origin: 20px 50%;
-    animation: bypass 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+    animation: bypass 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .A .bypass path:first-child {
+    vector-effect: non-scaling-stroke;
+  }
+  .A .bypass .live {
+    animation-name: bypass-live;
+  }
+  .A .folding:not(.off) > .bypass path {
+    animation: unbend 0.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  .A .folding:not(.off) > .bypass .live {
+    animation-name: unbend-live;
+    filter: none;
+  }
+  .A section.off:not(.end) > h2:before {
+    animation: dim 0.45s;
   }
 }
+/* never down to 0: browsers stall on a flat shape */
 @keyframes bypass {
   from {
+    transform: scaleX(0.03);
+  }
+}
+@keyframes bypass-live {
+  from {
     opacity: 0;
-    transform: scaleX(0.1);
+    transform: scaleX(0.03);
+  }
+}
+@keyframes unbend {
+  to {
+    transform: scaleX(0.03);
+  }
+}
+@keyframes unbend-live {
+  to {
+    opacity: 0;
+    transform: scaleX(0.03);
+  }
+}
+@keyframes dim {
+  from {
+    background-color: var(--cu);
   }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {

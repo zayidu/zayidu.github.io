@@ -130,6 +130,9 @@
   const BYPASS = { start: -16, end: 52 }; // from the section top, same numbers in circuit.css
   const bypassPath = "M20 0C20 11 -1 9 -1 21V47C-1 59 20 57 20 68";
   const moving = new Map();
+  let byHand = 0; // last time the reader scrolled: the page then stops following a closing section
+
+  ["wheel", "touchmove"].forEach((type) => addEventListener(type, () => (byHand = performance.now()), { passive: true }));
 
   // The current enters an open section: through its wire, then its title up to the last letter
   const charge = (section) => {
@@ -151,6 +154,9 @@
 
     const from = section.offsetHeight - above;
     const place = scrollY;
+    const view = innerHeight - section.getBoundingClientRect().top; // height of the section down to the screen edge
+    const content = [...section.children].filter((el) => !el.matches("h2, .bypass"));
+    const shade = content.map((el) => (close || moving.has(section) ? getComputedStyle(el).opacity : 0));
 
     moving.get(section)?.forEach((animation) => animation.cancel());
     moving.delete(section);
@@ -165,6 +171,9 @@
     if (instant || calm) return;
 
     const to = section.offsetHeight;
+    // With little content below, the closed page is too short to stay here
+    // (measured at the footer: the light on the left still has its old length)
+    const target = Math.min(place, Math.max(0, foot.getBoundingClientRect().bottom + scrollY - innerHeight));
 
     // The content stays visible until the section is closed
     section.classList.remove("folded");
@@ -172,24 +181,46 @@
     // The page must not jump to follow the sections that move below
     root.style.overflowAnchor = "none";
 
-    const duration = Math.min(700, 320 + Math.abs(to - from) * 0.25);
-    const move = section.animate([{ height: `${from}px` }, { height: `${to}px` }], {
-      duration,
-      easing: "cubic-bezier(.3,.7,.2,1)",
-    });
+    // Only the part on screen moves: a long section would otherwise cross the screen in a flash
+    const start = close ? Math.min(from, Math.max(to, view)) : from;
+    const stop = close ? to : Math.min(to, Math.max(from, view));
+    const duration = Math.min(720, 380 + Math.max(Math.abs(stop - start), place - target) * 0.45);
+    const easing = "cubic-bezier(.45,0,.15,1)";
+    const move = section.animate([{ height: `${start}px` }, { height: `${stop}px` }], { duration, easing });
+    const fades = content.map((el, i) =>
+      el.animate(close ? [{ opacity: shade[i] }, { opacity: 0 }] : [{ opacity: shade[i] }, {}], {
+        duration: duration * 0.7,
+        delay: close ? 0 : duration * 0.15,
+        easing: "ease-in-out",
+        fill: "both",
+      }),
+    );
     // Closed from further down: the lines being read stay in place while the section closes over them
     const still = above
-      ? [...section.children].slice(1).map((el) => el.animate([{ translate: `0 ${-above}px` }, { translate: `0 ${-above}px` }], duration + 100))
+      ? content.map((el) => el.animate([{ translate: `0 ${-above}px` }, { translate: `0 ${-above}px` }], { duration, fill: "both" }))
       : [];
+    const began = performance.now();
 
-    moving.set(section, [move, ...still]);
-    // Near the end of the page, measuring the closed section moved the page
-    if (above && Math.abs(scrollY - place) > 1) scrollTo({ top: place, behavior: "instant" });
+    moving.set(section, [move, ...fades, ...still]);
+    // Measuring the closed section may have moved the page
+    if (Math.abs(scrollY - place) > 1) scrollTo({ top: place, behavior: "instant" });
+
+    // The page goes down to its new end together with the section, in one movement
+    const follow = () => {
+      if (moving.get(section)?.[0] !== move || byHand > began) return;
+
+      const progress = move.effect.getComputedTiming().progress ?? 0; // none until the first frame
+
+      scrollTo({ top: place + (target - place) * progress, behavior: "instant" });
+      requestAnimationFrame(follow);
+    };
+
+    if (place - target > 1) requestAnimationFrame(follow);
     // At once, not in the next frame: the light must not cross the bulb
     update();
     move.onfinish = () => {
       moving.delete(section);
-      still.forEach((animation) => animation.cancel());
+      [...fades, ...still].forEach((animation) => animation.cancel());
       section.classList.remove("folding");
       section.classList.toggle("folded", close);
       if (!moving.size) root.style.overflowAnchor = "";
