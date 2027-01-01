@@ -141,16 +141,18 @@
     section.classList.add("charge");
   };
 
-  const fold = (section, close, instant) => {
+  // above: how much of the section is hidden above its stuck title
+  const fold = (section, close, instant, above = 0) => {
     const button = $(".fold", section);
 
     if (!button || section.classList.contains("off") === close) return;
 
     section.classList.remove("charge");
 
-    const from = section.offsetHeight;
+    const from = section.offsetHeight - above;
+    const place = scrollY;
 
-    moving.get(section)?.cancel();
+    moving.get(section)?.forEach((animation) => animation.cancel());
     moving.delete(section);
     section.classList.remove("folding");
     button.setAttribute("aria-expanded", String(!close));
@@ -170,16 +172,24 @@
     // The page must not jump to follow the sections that move below
     root.style.overflowAnchor = "none";
 
+    const duration = Math.min(700, 320 + Math.abs(to - from) * 0.25);
     const move = section.animate([{ height: `${from}px` }, { height: `${to}px` }], {
-      duration: Math.min(700, 320 + Math.abs(to - from) * 0.25),
+      duration,
       easing: "cubic-bezier(.3,.7,.2,1)",
     });
+    // Closed from further down: the lines being read stay in place while the section closes over them
+    const still = above
+      ? [...section.children].slice(1).map((el) => el.animate([{ translate: `0 ${-above}px` }, { translate: `0 ${-above}px` }], duration + 100))
+      : [];
 
-    moving.set(section, move);
+    moving.set(section, [move, ...still]);
+    // Near the end of the page, measuring the closed section moved the page
+    if (above && Math.abs(scrollY - place) > 1) scrollTo({ top: place, behavior: "instant" });
     // At once, not in the next frame: the light must not cross the bulb
     update();
     move.onfinish = () => {
       moving.delete(section);
+      still.forEach((animation) => animation.cancel());
       section.classList.remove("folding");
       section.classList.toggle("folded", close);
       if (!moving.size) root.style.overflowAnchor = "";
@@ -205,14 +215,25 @@
       `<svg class="bypass" viewBox="0 0 24 68" aria-hidden="true"><path d="${bypassPath}"/><path class="live" pathLength="1" d="${bypassPath}"/></svg>`,
     );
 
-    button.addEventListener("click", () => {
+    button.addEventListener("click", (event) => {
       const { top } = section.getBoundingClientRect();
       const { bottom } = header.getBoundingClientRect();
       const open = !section.classList.contains("off");
+      // The bulb and its wire are left of the words (no detail: keyboard, same as the words)
+      const onBulb = event.detail > 0 && event.clientX < button.getBoundingClientRect().left;
 
-      // The title is stuck above a scrolled section: first back to its top
-      if (open && top < bottom + 4) scrollTo({ top: top + scrollY - header.offsetHeight - 14, behavior });
-      else fold(section, open);
+      if (!open || top >= bottom + 4) {
+        fold(section, open);
+      } else if (onBulb) {
+        // Folds at once, and the title stays where it is: 8px under the header, see the sticky titles in circuit.css
+        const above = bottom + 8 - top;
+
+        scrollTo({ top: scrollY - above, behavior: "instant" });
+        fold(section, true, false, above);
+      } else {
+        // The title is stuck above a scrolled section: first back to its top
+        scrollTo({ top: top + scrollY - header.offsetHeight - 14, behavior });
+      }
     });
   });
 
